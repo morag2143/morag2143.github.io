@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Corte Avanzada</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .container { max-width: 650px; width: 100%; background-color: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        h2 { color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; margin-top: 25px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        .input-group input[type="number"] { width: calc(100% - 20px); padding: 10px; border: 1px solid #bdc3c7; border-radius: 6px; box-sizing: border-box; font-size: 16px; transition: border-color 0.3s; }
+        .input-group input[type="number"]:focus { border-color: #3498db; outline: none; }
+        .piece-input-container { display: flex; gap: 10px; align-items: flex-end; }
+        .piece-input-container .input-group { flex: 1; margin: 0; }
+        .piece-input-container button { padding: 10px 15px; background-color: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; }
+        .piece-input-container button:hover { background-color: #229954; }
+        .result-box { margin-top: 25px; padding: 20px; background-color: #ecf0f1; border-radius: 8px; }
+        .result-box p { margin: 10px 0; font-size: 1.1em; color: #34495e; }
+        .result-box p strong { color: #2c3e50; }
+        .result-box hr { border: 0; height: 1px; background-color: #bdc3c7; margin: 15px 0; }
+        .note { font-size: 0.9em; color: #7f8c8d; margin-top: 15px; text-align: center; }
+        #piecesList { list-style: none; padding: 0; margin-top: 20px; }
+        #piecesList li { background-color: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        #piecesList li button { background-color: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<a href="index2.html">calculador de madera</a><input type="button" name="calculadora de madera" id="calculadora de madera" >
+
+<body>
+
+<div class="container">
+    <h1>Calculadora de Corte de Madera</h1>
+    
+    <h2>Dimensiones y Costos de la Placa</h2>
+    <div class="input-group">
+        <label for="costoPlaca">Costo por Placa ($):</label>
+        <input type="number" id="costoPlaca" value="15000" min="0">
+    </div>
+    <div class="input-group">
+        <label for="largoTabla">Largo de la Placa (cm):</label>
+        <input type="number" id="largoTabla" value="244" min="1">
+    </div>
+    <div class="input-group">
+        <label for="anchoTabla">Ancho de la Placa (cm):</label>
+        <input type="number" id="anchoTabla" value="122" min="1">
+    </div>
+
+    <h2>Dimensiones de las Piezas a Cortar</h2>
+    <div class="piece-input-container">
+        <div class="input-group">
+            <label for="largoPieza">Largo (cm):</label>
+            <input type="number" id="largoPieza" min="1">
+        </div>
+        <div class="input-group">
+            <label for="anchoPieza">Ancho (cm):</label>
+            <input type="number" id="anchoPieza" min="1">
+        </div>
+        <div class="input-group">
+            <label for="cantidadPieza">Cantidad:</label>
+            <input type="number" id="cantidadPieza" min="1">
+        </div>
+        <button onclick="agregarPieza()">Agregar</button>
+    </div>
+    <ul id="piecesList"></ul>
+
+    <div class="result-box">
+        <h2>Resultados del Corte</h2>
+        <p><strong>Área total de piezas:</strong> <span id="areaTotalPiezas">0</span> cm²</p>
+        <p><strong>Placas necesarias:</strong> <span id="placasNecesarias">0</span></p>
+        <p><strong>Costo total de placas:</strong> $<span id="costoTotalPlacas">0</span></p>
+        <p><strong>Costo de material utilizado:</strong> $<span id="costoMaterialUtilizado">0</span></p>
+        <hr>
+        <p><strong>Total de piezas:</strong> <span id="totalPiezas">0</span></p>
+        <p><strong>Costo promedio por pieza:</strong> $<span id="costoPromedioPorPieza">0</span></p>
+    </div>
+
+    <div class="note">
+        <p>Esta calculadora suma el área de todas las piezas. Es una estimación basada en la eficiencia de uso del material, sin considerar los patrones de corte.</p>
+    </div>
+</div>
+
+<script>
+    let piezas = [];
+
+    function calcular() {
+        const costoPlaca = parseFloat(document.getElementById('costoPlaca').value) || 0;
+        const largoTabla = parseFloat(document.getElementById('largoTabla').value) || 0;
+        const anchoTabla = parseFloat(document.getElementById('anchoTabla').value) || 0;
+
+        if (costoPlaca <= 0 || largoTabla <= 0 || anchoTabla <= 0) {
+            document.getElementById('areaTotalPiezas').textContent = '0';
+            document.getElementById('placasNecesarias').textContent = '0';
+            document.getElementById('costoTotalPlacas').textContent = '0';
+            document.getElementById('costoMaterialUtilizado').textContent = '0';
+            document.getElementById('totalPiezas').textContent = '0';
+            document.getElementById('costoPromedioPorPieza').textContent = '0';
+            return;
+        }
+        
+        const areaTabla = largoTabla * anchoTabla;
+        let areaTotalPiezas = 0;
+        let totalPiezas = 0;
+
+        piezas.forEach(pieza => {
+            areaTotalPiezas += (pieza.largo * pieza.ancho) * pieza.cantidad;
+            totalPiezas += pieza.cantidad;
+        });
+
+        const placasNecesarias = Math.ceil(areaTotalPiezas / areaTabla);
+        const costoTotalPlacas = placasNecesarias * costoPlaca;
+        
+        const costoMaterialUtilizado = (areaTotalPiezas / (placasNecesarias * areaTabla)) * costoTotalPlacas;
+        
+        const costoPromedioPorPieza = totalPiezas > 0 ? costoTotalPlacas / totalPiezas : 0;
+
+        document.getElementById('areaTotalPiezas').textContent = areaTotalPiezas.toFixed(2);
+        document.getElementById('placasNecesarias').textContent = placasNecesarias;
+        document.getElementById('costoTotalPlacas').textContent = costoTotalPlacas.toFixed(2);
+        document.getElementById('costoMaterialUtilizado').textContent = costoMaterialUtilizado.toFixed(2);
+        document.getElementById('totalPiezas').textContent = totalPiezas;
+        document.getElementById('costoPromedioPorPieza').textContent = costoPromedioPorPieza.toFixed(2);
+    }
+
+    function agregarPieza() {
+        const largo = parseFloat(document.getElementById('largoPieza').value);
+        const ancho = parseFloat(document.getElementById('anchoPieza').value);
+        const cantidad = parseFloat(document.getElementById('cantidadPieza').value);
+
+        if (largo > 0 && ancho > 0 && cantidad > 0) {
+            piezas.push({ largo, ancho, cantidad });
+            renderizarLista();
+            calcular();
+        } else {
+            alert('Por favor, ingresa dimensiones y cantidad válidas.');
+        }
+    }
+
+    function eliminarPieza(index) {
+        piezas.splice(index, 1);
+        renderizarLista();
+        calcular();
+    }
+
+    function renderizarLista() {
+        const lista = document.getElementById('piecesList');
+        lista.innerHTML = '';
+        piezas.forEach((pieza, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                ${pieza.cantidad}x ${pieza.largo}cm x ${pieza.ancho}cm
+                <button onclick="eliminarPieza(${index})">Eliminar</button>
+            `;
+            lista.appendChild(li);
+        });
+    }
+
+    document.getElementById('costoPlaca').addEventListener('input', calcular);
+    document.getElementById('largoTabla').addEventListener('input', calcular);
+    document.getElementById('anchoTabla').addEventListener('input', calcular);
+
+    // Initial calculation on load
+    calcular();
+</script>
+
+</body>
+</html>

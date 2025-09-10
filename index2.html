@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Presupuestos de Herrería</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #343a40;
+            background-color: #f1f3f5;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1, h2 {
+            text-align: left;
+            color: #34475e;
+            font-weight: 600;
+        }
+        h1 { font-size: 2.2em; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; }
+        h2 { font-size: 1.8em; margin-top: 30px; }
+        h3 { font-size: 1.2em; color: #495057; margin-top: 20px; }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+        }
+        tr:last-child td { border-bottom: none; }
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .input-group-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        input[type="number"], input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #4c6ef5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.25);
+        }
+        .result-box {
+            background-color: #f1f3f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border: 1px solid #dee2e6;
+        }
+        .result-box h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+        .result-box p {
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        .final-price {
+            font-weight: bold;
+            font-size: 1.8em;
+            color: #e03131;
+            text-align: center;
+        }
+        .final-price strong { font-size: 1em; }
+        .add-row-btn, .ia-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s;
+        }
+        .add-row-btn {
+            background-color: #28a745;
+        }
+        .add-row-btn:hover { background-color: #218838; transform: translateY(-1px); }
+        .ia-button {
+            background-color: #4c6ef5;
+        }
+        .ia-button:hover { background-color: #364fc7; transform: translateY(-1px); }
+        .remove-btn {
+            color: #fa5252;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+            transition: color 0.2s;
+        }
+        .remove-btn:hover { color: #e03131; }
+        .calculated-value { font-weight: bold; color: #333; }
+        .ia-container { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; }
+        .ia-output {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.95em;
+            line-height: 1.6;
+            background-color: #fafafa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+        }
+        .loading-message {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #adb5bd;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<div> 
+    <a href="index3.html">calculador de madera</a><input type="button" name="calculadora de madera" id="calculadora de madera" >
+</div>
+<div>
+
+<div class="container">
+    <h1>Gestor de Presupuestos de Herrería</h1>
+
+    <hr>
+
+    <h2>Detalles del Proyecto 📝</h2>
+    <div class="input-group">
+        <div class="input-group-item">
+            <label for="cliente">Cliente:</label>
+            <input type="text" id="cliente" placeholder="Nombre del cliente">
+        </div>
+        <div class="input-group-item">
+            <label for="numPresupuesto">N° Presupuesto:</label>
+            <input type="text" id="numPresupuesto" placeholder="Ej: P-001">
+        </div>
+        <div class="input-group-item">
+            <label for="fecha">Fecha:</label>
+            <input type="date" id="fecha">
+        </div>
+        <div class="input-group-item">
+            <label for="estado">Estado:</label>
+            <select id="estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="aceptado">Aceptado</option>
+                <option value="rechazado">Rechazado</option>
+                <option value="finalizado">Finalizado</option>
+            </select>
+        </div>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label for="descripcion">Descripción del Proyecto:</label>
+        <textarea id="descripcion" rows="3" placeholder="Ej: Portón de garaje, 4x2 metros, con diseño de barras horizontales."></textarea>
+    </div>
+
+    <hr>
+
+    <h2>1. Materiales Principales 🔩</h2>
+    <table id="materialesTable">
+        <thead>
+            <tr>
+                <th>Material</th>
+                <th>Cantidad</th>
+                <th>Medida (m)</th>
+                <th>Costo por metro ($)</th>
+                <th>Costo por Barra ($)</th>
+                <th>Costo Total ($)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="text" class="material-name" value="Tubo Estructural" placeholder="Ej: Planchuela 1/4"></td>
+                <td><input type="number" class="cantidad" value="1" min="0"></td>
+                <td><input type="number" class="medida" value="6" min="0"></td>
+                <td><input type="number" class="costo-unitario" value="3000" min="0"></td>
+                <td class="calculated-value costo-barra">0</td>
+                <td class="calculated-value costo-total">0</td>
+                <td><span class="remove-btn">❌</span></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" style="text-align:right; font-weight: bold;">Subtotal de Materiales:</td>
+                <td id="subtotalMateriales" style="font-weight: bold;">0</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    <button class="add-row-btn" onclick="agregarFilaMaterial()">+ Agregar Material</button>
+
+    <hr>
+
+    <h2>2. Gastos y Mano de Obra ⛽</h2>
+    
+    <h3>2.1 Gastos Fijos</h3>
+    <div class="input-group">
+        <div class="input-group-item">
+            <label for="costoGastosFijos">Otros Gastos Fijos (Ej: Varios, transporte):</label>
+            <input type="number" id="costoGastosFijos" placeholder="Ej: 5000" value="0">
+        </div>
+    </div>
+
+    <h3>2.2 Gastos por Unidad</h3>
+    <table id="gastosTable">
+        <thead>
+            <tr>
+                <th>Gasto</th>
+                <th>Cantidad</th>
+                <th>Medida (m)</th>
+                <th>Costo por metro ($)</th>
+                <th>Costo Total ($)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="text" class="gasto-name" placeholder="Ej: Soldadura"></td>
+                <td><input type="number" class="gasto-cantidad" value="1" min="0"></td>
+                <td><input type="number" class="gasto-medida" value="1" min="0"></td>
+                <td><input type="number" class="gasto-costo-unitario" value="500" min="0"></td>
+                <td class="calculated-value gasto-costo-total">0</td>
+                <td><span class="remove-btn">❌</span></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" style="text-align:right; font-weight: bold;">Subtotal de Gastos por Unidad:</td>
+                <td id="subtotalGastosUnidad" style="font-weight: bold;">0</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    <button class="add-row-btn" onclick="agregarFilaGasto()">+ Agregar Gasto por Unidad</button>
+
+    <h3>2.3 Mano de Obra</h3>
+    <div class="input-group">
+        <div class="input-group-item">
+            <label for="costoManoObraUnitario">Costo por hora de Mano de Obra ($):</label>
+            <input type="number" id="costoManoObraUnitario" placeholder="Ej: 1200" value="1200">
+        </div>
+        <div class="input-group-item">
+            <label for="horasManoObra">Horas de Mano de Obra:</label>
+            <input type="number" id="horasManoObra" placeholder="Ej: 10" value="0">
+        </div>
+    </div>
+    <div style="text-align: right; margin-top: -10px;">
+        <strong>Costo Total de Mano de Obra:</strong> $<span id="costoTotalManoObra">0</span>
+    </div>
+
+    <hr>
+
+    <h2>3. Resumen y Ganancia 💰</h2>
+    <div class="input-group">
+        <div class="input-group-item">
+            <label for="porcentajeGanancia">Porcentaje de Ganancia (%):</label>
+            <input type="number" id="porcentajeGanancia" placeholder="Ej: 30" value="30">
+        </div>
+    </div>
+    
+    <div class="result-box">
+        <h3>Resultados Financieros</h3>
+        <p>Subtotal Materiales: $<span id="subtotalMaterialesCalculado">0</span></p>
+        <p>Subtotal Gastos: $<span id="subtotalGastosCalculado">0</span></p>
+        <p>Costo Total de Mano de Obra: $<span id="costoManoObraCalculado">0</span></p>
+        <hr style="border-color: #ced4da;">
+        <p><strong>Costo Total del Proyecto:</strong> $<span id="costoTotalProyecto">0</span></p>
+        <p><strong>Ganancia Estimada:</strong> $<span id="gananciaEstimada">0</span></p>
+        <hr style="border-color: #ced4da;">
+        <p class="final-price"><strong>PRECIO FINAL AL CLIENTE:</strong> $<span id="precioFinal">0</span></p>
+    </div>
+
+    <hr>
+    
+    <div class="ia-container">
+        <h2>Comunicación con el Cliente ✨</h2>
+        <label for="contextoEmail">Escribe un contexto adicional para el email (Ej: Aclarar plazo de entrega, tipo de pago, etc.):</label>
+        <textarea id="contextoEmail" rows="3" placeholder="Ej: Adjunto las opciones de pago. El trabajo estará listo en 15 días hábiles."></textarea>
+        <button class="ia-button" onclick="generarEmailCotizacion()">Generar Email de Cotización ✨</button>
+        <div id="loadingEmail" class="loading-message" style="display:none;">Generando email...</div>
+        <div class="result-box" style="margin-top: 20px;">
+            <h3>Borrador de Email</h3>
+            <pre id="emailBorrado" class="ia-output">
+                // El borrador del email aparecerá aquí.
+            </pre>
+            <button class="copy-btn" onclick="copyToClipboard('emailBorrado')">Copiar</button>
+        </div>
+    </div>
+
+    <hr>
+    
+    <div class="ia-container">
+        <h2>Planificación de Proyecto con IA 🤖</h2>
+        <label for="projectDescription">Describe tu proyecto:</label>
+        <textarea id="projectDescription" placeholder="Ej: una mesa de centro de estilo industrial con patas de hierro..."></textarea>
+        <button class="ia-button" onclick="generarPlanProyecto()">Generar Plan de Proyecto ✨</button>
+        <div id="loadingPlan" class="loading-message" style="display:none;">Generando plan...</div>
+        <div class="result-box">
+            <h3>Plan Generado</h3>
+            <pre id="projectPlan" class="ia-output">
+                // El plan de tu proyecto aparecerá aquí.
+            </pre>
+            <button class="copy-btn" onclick="copyToClipboard('projectPlan')">Copiar</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const materialesTable = document.getElementById('materialesTable').getElementsByTagName('tbody')[0];
+    const gastosTable = document.getElementById('gastosTable').getElementsByTagName('tbody')[0];
+    
+    const subtotalMaterialesSpan = document.getElementById('subtotalMateriales');
+    const subtotalGastosUnidadSpan = document.getElementById('subtotalGastosUnidad');
+    const costoGastosFijosInput = document.getElementById('costoGastosFijos');
+    const costoManoObraUnitarioInput = document.getElementById('costoManoObraUnitario');
+    const horasManoObraInput = document.getElementById('horasManoObra');
+    const costoTotalManoObraSpan = document.getElementById('costoTotalManoObra');
+    const porcentajeGananciaInput = document.getElementById('porcentajeGanancia');
+
+    const subtotalMaterialesCalculadoSpan = document.getElementById('subtotalMaterialesCalculado');
+    const subtotalGastosCalculadoSpan = document.getElementById('subtotalGastosCalculado');
+    const costoManoObraCalculadoSpan = document.getElementById('costoManoObraCalculado');
+    const costoTotalProyectoSpan = document.getElementById('costoTotalProyecto');
+    const gananciaEstimadaSpan = document.getElementById('gananciaEstimada');
+    const precioFinalSpan = document.getElementById('precioFinal');
+    
+    // IA feature elements
+    const emailOutput = document.getElementById('emailBorrado');
+    const planOutput = document.getElementById('projectPlan');
+    const loadingEmail = document.getElementById('loadingEmail');
+    const loadingPlan = document.getElementById('loadingPlan');
+
+    function calcularFilaMaterial(row) {
+        const cantidad = parseFloat(row.querySelector('.cantidad').value) || 0;
+        const medida = parseFloat(row.querySelector('.medida').value) || 0;
+        const costoUnitario = parseFloat(row.querySelector('.costo-unitario').value) || 0;
+        
+        const costoBarra = (medida * costoUnitario);
+        const costoTotal = (cantidad * costoBarra);
+        
+        row.querySelector('.costo-barra').textContent = costoBarra.toFixed(2);
+        row.querySelector('.costo-total').textContent = costoTotal.toFixed(2);
+    }
+    
+    function calcularFilaGasto(row) {
+        const cantidad = parseFloat(row.querySelector('.gasto-cantidad').value) || 0;
+        const medida = parseFloat(row.querySelector('.gasto-medida').value) || 0;
+        const costoUnitario = parseFloat(row.querySelector('.gasto-costo-unitario').value) || 0;
+
+        const costoTotal = (cantidad * medida * costoUnitario);
+        row.querySelector('.gasto-costo-total').textContent = costoTotal.toFixed(2);
+    }
+
+    function calcularTodo() {
+        let subtotalMateriales = 0;
+        const filasMateriales = materialesTable.querySelectorAll('tr');
+        filasMateriales.forEach(row => {
+            calcularFilaMaterial(row);
+            subtotalMateriales += parseFloat(row.querySelector('.costo-total').textContent) || 0;
+        });
+
+        subtotalMaterialesSpan.textContent = subtotalMateriales.toFixed(2);
+        subtotalMaterialesCalculadoSpan.textContent = subtotalMateriales.toFixed(2);
+        
+        let subtotalGastosUnidad = 0;
+        const filasGastos = gastosTable.querySelectorAll('tr');
+        filasGastos.forEach(row => {
+            calcularFilaGasto(row);
+            subtotalGastosUnidad += parseFloat(row.querySelector('.gasto-costo-total').textContent) || 0;
+        });
+        
+        subtotalGastosUnidadSpan.textContent = subtotalGastosUnidad.toFixed(2);
+        
+        const costoGastosFijos = parseFloat(costoGastosFijosInput.value) || 0;
+        const subtotalGastos = subtotalGastosUnidad + costoGastosFijos;
+
+        subtotalGastosCalculadoSpan.textContent = subtotalGastos.toFixed(2);
+        
+        const costoManoObraUnitario = parseFloat(costoManoObraUnitarioInput.value) || 0;
+        const horasManoObra = parseFloat(horasManoObraInput.value) || 0;
+        const porcentajeGanancia = parseFloat(porcentajeGananciaInput.value) || 0;
+
+        const costoTotalManoObra = costoManoObraUnitario * horasManoObra;
+        
+        costoTotalManoObraSpan.textContent = costoTotalManoObra.toFixed(2);
+        costoManoObraCalculadoSpan.textContent = costoTotalManoObra.toFixed(2);
+
+        // Se ha modificado el cálculo para no incluir el subtotal de materiales.
+        const costoTotalProyecto = subtotalGastos + costoTotalManoObra;
+        const gananciaEstimada = costoTotalProyecto * (porcentajeGanancia / 100);
+        const precioFinal = costoTotalProyecto + gananciaEstimada;
+
+        costoTotalProyectoSpan.textContent = costoTotalProyecto.toFixed(2);
+        gananciaEstimadaSpan.textContent = gananciaEstimada.toFixed(2);
+        precioFinalSpan.textContent = precioFinal.toFixed(2);
+    }
+
+    function agregarFilaMaterial() {
+        const newRow = materialesTable.insertRow();
+        newRow.innerHTML = `
+            <td><input type="text" class="material-name" placeholder="Ej: Tubo 40x40"></td>
+            <td><input type="number" class="cantidad" value="1" min="0"></td>
+            <td><input type="number" class="medida" value="6" min="0"></td>
+            <td><input type="number" class="costo-unitario" value="0" min="0"></td>
+            <td class="calculated-value costo-barra">0</td>
+            <td class="calculated-value costo-total">0</td>
+            <td><span class="remove-btn">❌</span></td>
+        `;
+        
+        newRow.querySelectorAll('input').forEach(input => input.addEventListener('input', calcularTodo));
+        newRow.querySelector('.remove-btn').addEventListener('click', function() {
+            newRow.remove();
+            calcularTodo();
+        });
+        calcularTodo();
+    }
+    
+    function agregarFilaGasto() {
+        const newRow = gastosTable.insertRow();
+        newRow.innerHTML = `
+            <td><input type="text" class="gasto-name" placeholder="Ej: Pintura"></td>
+            <td><input type="number" class="gasto-cantidad" value="1" min="0"></td>
+            <td><input type="number" class="gasto-medida" value="1" min="0"></td>
+            <td><input type="number" class="gasto-costo-unitario" value="0" min="0"></td>
+            <td class="calculated-value gasto-costo-total">0</td>
+            <td><span class="remove-btn">❌</span></td>
+        `;
+        
+        newRow.querySelectorAll('input').forEach(input => input.addEventListener('input', calcularTodo));
+        newRow.querySelector('.remove-btn').addEventListener('click', function() {
+            newRow.remove();
+            calcularTodo();
+        });
+        calcularTodo();
+    }
+
+    async function generarPlanProyecto() {
+        const projectDescription = document.getElementById('projectDescription').value;
+
+        if (projectDescription.trim() === '') {
+            planOutput.textContent = 'Por favor, describe tu proyecto para generar un plan.';
+            return;
+        }
+
+        loadingPlan.style.display = 'block';
+        planOutput.textContent = '';
+        
+        const prompt = `Actúa como un experto en herrería y diseño de proyectos. Basándote en la siguiente descripción, genera un plan detallado que incluya: 1. Materiales recomendados (tipo de hierro/acero, espesor, tornillos, etc.). 2. Herramientas necesarias. 3. Pasos de construcción. 4. Consejos de seguridad. 5. Un resumen breve del proyecto. El proyecto es: ${projectDescription}`;
+        
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ "google_search": {} }],
+            systemInstruction: { parts: [{ text: "Genera un plan de proyecto para herrería." }] },
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error en la API: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                planOutput.textContent = candidate.content.parts[0].text;
+            } else {
+                planOutput.textContent = 'No se pudo generar un plan. Intenta de nuevo.';
+            }
+
+        } catch (error) {
+            console.error('Error al llamar a la API de Gemini:', error);
+            planOutput.textContent = 'Ocurrió un error. Por favor, revisa la consola para más detalles.';
+        } finally {
+            loadingPlan.style.display = 'none';
+        }
+    }
+
+    async function generarEmailCotizacion() {
+        const cliente = document.getElementById('cliente').value;
+        const descripcion = document.getElementById('descripcion').value;
+        const precioFinal = document.getElementById('precioFinal').textContent;
+        const contextoEmail = document.getElementById('contextoEmail').value;
+
+        if (cliente.trim() === '' || descripcion.trim() === '' || precioFinal === '0') {
+            emailOutput.textContent = 'Por favor, completa los campos de Cliente, Descripción y asegúrate de que el precio final no sea cero.';
+            return;
+        }
+
+        loadingEmail.style.display = 'block';
+        emailOutput.textContent = '';
+        
+        const prompt = `Actúa como un herrero profesional. Redacta un email formal y cortés para enviar a un cliente. Incluye el nombre del cliente, la descripción del proyecto, y el precio final. Ofrece un plazo estimado de entrega y un llamado a la acción. Detalles: Cliente: ${cliente}, Proyecto: ${descripcion}, Precio: ${precioFinal}. Notas adicionales: ${contextoEmail}`;
+        
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ "google_search": {} }],
+            systemInstruction: { parts: [{ text: "Genera un borrador de email de cotización para un herrero." }] },
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error en la API: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                emailOutput.textContent = candidate.content.parts[0].text;
+            } else {
+                emailOutput.textContent = 'No se pudo generar el email. Intenta de nuevo.';
+            }
+
+        } catch (error) {
+            console.error('Error al llamar a la API de Gemini:', error);
+            emailOutput.textContent = 'Ocurrió un error. Por favor, revisa la consola para más detalles.';
+        } finally {
+            loadingEmail.style.display = 'none';
+        }
+    }
+    
+    function copyToClipboard(elementId) {
+        const textToCopy = document.getElementById(elementId).innerText;
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('Texto copiado al portapapeles.');
+            }).catch(err => {
+                fallbackCopy(textToCopy);
+            });
+        } else {
+            fallbackCopy(textToCopy);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            alert('Texto copiado al portapapeles.');
+        } catch (err) {
+            console.error('No se pudo copiar el texto', err);
+            alert('Error al copiar el texto.');
+        } finally {
+            document.body.removeChild(textArea);
+        }
+    }
+
+    document.addEventListener('input', function(event) {
+        if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA' || event.target.tagName === 'SELECT') {
+            calcularTodo();
+        }
+    });
+
+    document.addEventListener('click', function(event) {
+        if (event.target.classList.contains('remove-btn')) {
+            event.target.closest('tr').remove();
+            calcularTodo();
+        }
+    });
+
+    document.getElementById('fecha').valueAsDate = new Date();
+    calcularTodo();
+</script>
+
+</body>
+</html>
