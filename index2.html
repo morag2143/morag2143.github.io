@@ -102,7 +102,7 @@
             text-align: center;
         }
         .final-price strong { font-size: 1em; }
-        .add-row-btn, .ia-button {
+        .add-row-btn, .ia-button, .pdf-button {
             display: block;
             width: 100%;
             padding: 12px;
@@ -123,6 +123,10 @@
             background-color: #4c6ef5;
         }
         .ia-button:hover { background-color: #364fc7; transform: translateY(-1px); }
+        .pdf-button {
+            background-color: #d15664;
+        }
+        .pdf-button:hover { background-color: #b33948; transform: translateY(-1px); }
         .remove-btn {
             color: #fa5252;
             cursor: pointer;
@@ -177,10 +181,10 @@
         }
     </style>
 </head>
-<div> 
-    <a href="index3.html">calculador de madera</a><input type="button" name="calculadora de madera" id="calculadora de madera" >
-</div>
-<div>
+<body>
+    <div>
+        <a href="index3.html">calculador de madera</a><input type="button" name="calculadora de madera" id="calculadora de madera" >
+    </div>
 
 <div class="container">
     <h1>Gestor de Presupuestos de Herrería</h1>
@@ -333,6 +337,8 @@
         <p class="final-price"><strong>PRECIO FINAL AL CLIENTE:</strong> $<span id="precioFinal">0</span></p>
     </div>
 
+    <button class="pdf-button" onclick="descargarPDF()">Descargar PDF</button>
+
     <hr>
     
     <div class="ia-container">
@@ -369,6 +375,10 @@
 
 </div>
 
+<!-- Librerías para generar el PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <script>
     const materialesTable = document.getElementById('materialesTable').getElementsByTagName('tbody')[0];
     const gastosTable = document.getElementById('gastosTable').getElementsByTagName('tbody')[0];
@@ -388,7 +398,6 @@
     const gananciaEstimadaSpan = document.getElementById('gananciaEstimada');
     const precioFinalSpan = document.getElementById('precioFinal');
     
-    // IA feature elements
     const emailOutput = document.getElementById('emailBorrado');
     const planOutput = document.getElementById('projectPlan');
     const loadingEmail = document.getElementById('loadingEmail');
@@ -449,7 +458,6 @@
         costoTotalManoObraSpan.textContent = costoTotalManoObra.toFixed(2);
         costoManoObraCalculadoSpan.textContent = costoTotalManoObra.toFixed(2);
 
-        // Se ha modificado el cálculo para no incluir el subtotal de materiales.
         const costoTotalProyecto = subtotalGastos + costoTotalManoObra;
         const gananciaEstimada = costoTotalProyecto * (porcentajeGanancia / 100);
         const precioFinal = costoTotalProyecto + gananciaEstimada;
@@ -606,7 +614,7 @@
         
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(textToCopy).then(() => {
-                alert('Texto copiado al portapapeles.');
+                // Not using alert() as per instructions
             }).catch(err => {
                 fallbackCopy(textToCopy);
             });
@@ -625,14 +633,42 @@
         textArea.select();
         try {
             document.execCommand('copy');
-            alert('Texto copiado al portapapeles.');
         } catch (err) {
             console.error('No se pudo copiar el texto', err);
-            alert('Error al copiar el texto.');
         } finally {
             document.body.removeChild(textArea);
         }
     }
+
+    function descargarPDF() {
+        const element = document.querySelector('.container');
+        html2canvas(element, { scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const imgWidth = 210; 
+            const pageHeight = 295;
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            const cliente = document.getElementById('cliente').value || 'cliente';
+            const numPresupuesto = document.getElementById('numPresupuesto').value || 'presupuesto';
+            const filename = `Presupuesto_${cliente}_${numPresupuesto}.pdf`;
+            pdf.save(filename);
+        });
+    }
+
 
     document.addEventListener('input', function(event) {
         if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA' || event.target.tagName === 'SELECT') {
